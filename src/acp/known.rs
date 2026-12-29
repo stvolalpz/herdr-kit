@@ -49,6 +49,9 @@ const BARE: Row = Row { id: "", name: "", bin: "", args: &["acp"], env: &[], uns
 const PLAIN: &[Way] = &[way("ask", ""), way("edits", ""), way("full", "")];
 
 pub const ROWS: &[Row] = &[
+    Row { id: "antigravity", name: "Antigravity", bin: "agy", args: &["acp"], dirs: &["~/AppData/Local/agy/bin", "~/.local/bin"],
+        modes: &[way("ask", "default"), way("edits", "accept-edits"), way("plan", "plan"), way("full", "default")],
+        compact: "", login: &["login"], again: &["--conversation", "{}"], install: "Start-Process https://antigravity.google/download", site: "https://antigravity.google", ..BARE },
     Row { id: "opencode", name: "OpenCode", bin: "opencode", env: &[("OPENCODE_CLIENT", "acp"), ("OPENCODE_ENABLE_QUESTION_TOOL", "false")], dirs: &["~/.opencode/bin"], from: "1.18.31",
         modes: &[ruled("ask", "build"), ruled("edits", "build"), way("plan", "plan"), way("full", "build")],
         login: &["auth", "login"], again: &["--session", "{}"], install: "curl -fsSL https://opencode.ai/install | bash", site: "https://opencode.ai", ..BARE },

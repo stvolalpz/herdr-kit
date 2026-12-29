@@ -21,7 +21,7 @@ kit new [options] <text | ->       a new thread; - takes the text from stdin
     --agent <name>                 --model <id>   --effort <level>
     --worktree [--from <branch>]   a new git worktree of the project, from its current branch, another or origin/<branch>
     --title <text>
-    agents: claude, codex, opencode, kimi, dsh (DeepSeek), qwen, gemini, copilot, cursor, grok, goose, kilo, omp (Oh My Pi), droid, auggie, cline
+    agents: claude, codex, antigravity, opencode, kimi, dsh (DeepSeek), qwen, gemini, copilot, cursor, grok, goose, kilo, omp (Oh My Pi), droid, auggie, cline
 kit send <id> <text | ->
 kit stop <id>
 kit close <id>
