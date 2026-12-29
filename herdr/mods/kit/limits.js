@@ -11,8 +11,6 @@ import { wrong } from "./talk.js";
 import { nameOf } from "./agents.js";
 import { icon, iconButton, programIcon, spinner, toggle } from "./ui.js";
 
-/** Claude Code neither counts nor uses resets outside its own terminal: https://support.claude.com/en/articles/17007452-limit-resets */
-const CLAUDE = "https://claude.ai/settings/usage";
 /** How a reset of Codex ended, in the words of its protocol. */
 const ENDS = {
   reset: T("Done, the limit is full again"),
@@ -66,7 +64,7 @@ export class Limits {
         .child(div().text_size(13).font_semibold().text_color(t.foreground).child(T("Left")))
         .child(div().flex_1())
         .child(this.busy ? h_flex().size(24).items_center().justify_center().child(spinner(13)) : iconButton(t, "kit-limits-refresh", "reload", this.data?.at ? T`Refresh. Updated: ${ago(this.data.at, now)}` : T("Refresh"), (_e, cx) => { this.refresh(cx); cx.notify(); }, 13)))
-      .child(this.plan(t, "claude", now)).child(line()).child(this.plan(t, "codex", now)).child(line())
+      .child(this.plan(t, "gemini", now)).child(line()).child(this.plan(t, "codex", now)).child(line())
       .child(h_flex().flex_none().items_center().gap(10).child(div().flex_1().min_w(0).child(T("At 0%, refresh when the limit resets")))
         .child(toggle(t, "kit-auto-limits", auto, T("At 0%, refresh when the limit resets"), () => store.toggleLimits())));
   }
@@ -75,12 +73,12 @@ export class Limits {
     const data = this.data?.[id], { all, error, left } = limitsOf(data);
     return v_flex().gap(11).flex_none()
       .child(h_flex().h(24).flex_none().items_center().gap(8).child(programIcon(t, { agent: id }, 16))
-        .child(div().flex_1().min_w(0).truncate().text_size(13).font_medium().text_color(t.foreground).child(nameOf(id)))
-        .children(id === "claude" ? [this.pill(t, "claude-resets", T("Resets"), T("Claude shows and uses its resets on claude.ai only"), () => { store.outside({ url: CLAUDE }); store.dismiss(); }, "open")] : this.resets(t, data?.resets)))
+        .child(div().flex_1().min_w(0).truncate().text_size(13).font_medium().text_color(t.foreground).child(id === "gemini" ? "Gemini" : nameOf(id)))
+        .children(id === "codex" ? this.resets(t, data?.resets) : []))
       .when(id === "codex" && Boolean(this.use), el => el.child(this.using(t, data?.resets, left)))
       .children(all.map((w, i) => this.window(t, `${id}-${i}`, w, now)))
       .when(Boolean(error), el => el.child(div().id(`problem-${id}`).tooltip(error).text_color(t.blocked).child(T("Limits unavailable"))))
-      .child(this.tokens(t, id));
+      .when(id === "codex", el => el.child(this.tokens(t, id)));
   }
   window(t, id, w, now) {
     const left = Math.max(0, Math.round(100 - w.percent)), { near, exact } = resetWords(resetTime(w.resets), now), color = alarm(t, left, t.foreground);

@@ -297,6 +297,7 @@ test("refresh only exhausted plan windows and respect the engine cooldown", () =
   claude.windows.push(w(100, new Date(at + 60000).toISOString()));
   expect(nextReset({ at, claude })).toBe(at + 61000);
   expect(nextReset({ at, claude, codex: { windows: [w(100, at + 500)] } })).toBe(at + 15000);
+  expect(nextReset({ at, gemini: { at, windows: [w(100, new Date(at + 45000).toISOString())] } })).toBe(at + 46000);
 });
 
 test("a handoff needs a quiet source, tasks can start during a turn but never below a child", () => {

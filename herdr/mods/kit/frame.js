@@ -315,7 +315,7 @@ export class Bar {
   }
 }
 
-const SAMPLE = { claude: { windows: [{ name: "5h", plan: true, percent: 42, resets: 1 }, { name: "Week", plan: true, percent: 91, resets: null }] }, codex: { windows: [], error: "no" } };
+const SAMPLE = { gemini: { windows: [{ name: "5h", plan: true, percent: 6, resets: 1 }, { name: "Week", plan: true, percent: 2, resets: null }] }, codex: { windows: [], error: "no" } };
 
 import { watchUpdates, updateButton } from "./updates.js";
 
@@ -351,7 +351,7 @@ export class Foot {
     const now = Date.now();
     const item = id => {
       const l = limitsOf(this.data?.[id]);
-      const about = [nameOf(id), ...l.all.map(w => T`${w.name}: ${Math.max(0, Math.round(100 - w.percent))}% left${resetWords(resetTime(w.resets), now).near && T`, resets ${resetWords(resetTime(w.resets), now).near}`}`)];
+      const about = [id === "gemini" ? "Gemini" : nameOf(id), ...l.all.map(w => T`${w.name}: ${Math.max(0, Math.round(100 - w.percent))}% left${resetWords(resetTime(w.resets), now).near && T`, resets ${resetWords(resetTime(w.resets), now).near}`}`)];
       if (l.error) about.push(T`Not updated: ${l.error}`);
       if (this.data?.[id]?.at) about.push(T`Updated: ${ago(this.data[id].at, now)}`);
       const color = l.left === null || l.error ? t.dim : alarm(t, l.left, t.muted);
@@ -364,7 +364,7 @@ export class Foot {
       .border_t(1).border_color(t.border).text_size(12).text_color(t.dim)
       .child(h_flex().id("kit-limits").h(26).px(narrow ? 2 : 8).gap(narrow ? 6 : 11).items_center().rounded(7).cursor_pointer().hover(s => s.bg(t.hover))
         .on_click((_e, cx) => { store.openLimits(); this.refresh(cx); })
-        .when(!narrow, el => el.child(T("Left"))).child(item("claude")).child(item("codex"))
+        .when(!narrow, el => el.child(T("Left"))).child(item("gemini")).child(item("codex"))
         .when(Boolean(this.busy), el => el.child(spinner(12))))
       .child(div().flex_1())
       .child(iconButton(t, "kit-mobile", "phone", T("Mobile access"), store.openMobile, 16))

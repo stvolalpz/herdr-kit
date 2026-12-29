@@ -440,7 +440,7 @@ export function resetWords(at, now) {
 
 // A manual read is throttled for 15 seconds. Only schedule resets not yet checked.
 export function nextReset(data) {
-  const times = [data?.claude, data?.codex].flatMap(plan =>
+  const times = [data?.gemini, data?.claude, data?.codex].flatMap(plan =>
     limitsOf(plan).all.filter(w => w.plan && w.percent >= 100).map(w => resetTime(w.resets)).filter(at => at > (data.at || plan.at || 0)));
   return times.length ? Math.max(Math.min(...times) + 1000, (data.at || 0) + 15000) : null;
 }
