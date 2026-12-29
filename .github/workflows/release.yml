@@ -31,13 +31,7 @@ jobs:
     strategy:
       matrix:
         include:
-          - { name: macos-arm64, os: macos-15 }
-          - { name: macos-x64, os: macos-15 }
           - { name: windows-x64, os: windows-2025, target: x86_64-pc-windows-msvc, arch: x64 }
-          - { name: windows-arm64, os: windows-2025, target: aarch64-pc-windows-msvc, arch: arm64 }
-          # The oldest Ubuntu there is: a program built on a newer one doesn't start on older systems.
-          - { name: linux-x64, os: ubuntu-22.04 }
-          - { name: linux-arm64, os: ubuntu-22.04-arm }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -93,12 +87,11 @@ jobs:
           pattern: "*-*64"
           path: built
       - run: |
-          mkdir out && mv built/*/*.tar.gz built/*/*.zip out/ && cat built/*/SHA256SUMS > out/SHA256SUMS
-          cd out && sha256sum -c SHA256SUMS && [ "$(wc -l < SHA256SUMS)" = 6 ]
+          mkdir out && find built -name '*.zip' -exec mv {} out/ \; && find built -name 'SHA256SUMS' -exec cat {} + > out/SHA256SUMS
+          cd out && sha256sum -c SHA256SUMS && [ "$(wc -l < SHA256SUMS)" = 1 ]
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with:
           subject-path: |
-            out/*.tar.gz
             out/*.zip
       - name: Publish branch build
         if: github.ref_type == 'branch'
