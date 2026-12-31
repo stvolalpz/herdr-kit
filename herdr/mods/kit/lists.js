@@ -176,7 +176,7 @@ export class Sidebar {
     const place = [row === "two" && !nested && div().flex_none().max_w(z(130)).truncate().child(whereOf(r)), say && div().flex_1().min_w(0).truncate().text_color(ink).child(say), !say && L.branch && r.branch && div().min_w(0).truncate().text_color(row === "two" && !nested ? t.dim : t.muted).child(r.branch), where && !(nested && row === "two") && div().flex_none().text_color(t.dim).child(where)].filter(Boolean);
     const under = h_flex().min_w(0).gap(5).items_center().text_size(small).line_height(`${z(16)}px`).text_color(t.muted).children(place.flatMap((x, i) => i ? [div().flex_none().text_color(t.dim).child("·"), x] : [x]));
     const box = this.hover((row === "line" ? h_flex().items_center() : row === "two" ? h_flex().items_start() : v_flex()).id(`thread-${r.id}`).w_full().flex_none().rounded(row === "card" ? 10 : 8).cursor_pointer(), r.id)
-      .when(r.active, el => el.bg(t.selected)).when(!r.active, el => el.hover(s => s.bg(t.hover)))
+      .when(r.active, el => el.bg(t.selected).when(t.velvet, x => x.border_1().border_color("#ff809b52"))).when(!r.active, el => el.hover(s => s.bg(t.hover)))
       .on_click(() => store.openThread(r))
       .on_mouse_down("right", () => menu({ thread: r }));
     if (row === "line") return box.h(y(30)).pl(8 + dent).pr(8).gap(z(9)).children(lead ? [lead] : [])
@@ -198,19 +198,19 @@ export class Sidebar {
 
   /** A checkout of a project with the threads open in it. The one on screen is framed. */
   checkout(t, p, c, now) {
-    const { z, y } = this, id = `${p.path}-${c.path}`, here = c.rows.some(r => r.active), [first] = tally(c.rows.map(r => r.status))[0] ?? [], start = () => store.openNew({ project: p.path, tree: c.main ? null : c.path });
+    const { z, y } = this, id = `${p.path}-${c.path}`, here = c.rows.some(r => r.active || r.kids?.some(k => k.active)), [first] = tally(c.rows.map(r => loudest(r)))[0] ?? [], start = () => store.openNew({ project: p.path, tree: c.main ? null : c.path });
     const row = this.hover(h_flex().id(`tree-${id}`).w_full().h(y(30)).pl(8).pr(8).gap(z(9)).flex_none().items_center().rounded(8).cursor_pointer(), id)
       .when(!here, el => el.hover(s => s.bg(t.hover))).tooltip(T`${c.path}\nPress to start a new thread here`).on_click(start)
       .child(h_flex().w(z(14)).flex_none().justify_center().child(first ? mark(t, first) : div().size(7).rounded(4).bg(c.rows.length ? t.ansi2 : t.input)))
       .child(div().min_w(0).truncate().text_color(c.rows.length ? t.foreground : t.muted).child(c.branch ?? base(c.path)))
-      .child(h_flex().h(z(17)).px(5).flex_none().items_center().rounded(5).border_1().border_color(t.border).text_size(z(10.5)).text_color(t.dim).child(c.main ? T("main##checkout") : "worktree"))
+      .when(!t.velvet || !c.main, el => el.child(h_flex().h(z(17)).px(5).flex_none().items_center().rounded(5).border_1().border_color(t.border).text_size(z(10.5)).text_color(t.dim).child(c.main ? T("main##checkout") : "worktree")))
       .child(div().flex_1()).children(this.hovered === id ? [this.small(t, `new-at-${id}`, "plus", T`New thread in ${c.branch ?? base(c.path)}`, start)] : []);
-    return v_flex().w_full().flex_none().rounded(10).border_1().border_color(here ? t.border : "#00000000").when(here, el => el.bg(t.hover)).child(row).children(c.rows.map(r => this.leaving(r, this.thread(t, r, now, true))));
+    return v_flex().w_full().flex_none().rounded(10).border_1().border_color(here && !t.velvet ? t.border : "#00000000").when(here && !t.velvet, el => el.bg(t.hover)).child(row).children(c.rows.map(r => this.family(t, r, now, true)));
   }
 
   under(t, p, all, now) {
     const mine = all.filter(r => r.project === p.path), own = mine.filter(r => !r.under);
-    if (this.look.under === "trees") return checkouts(p.path, mine, dir => this.folders.at(dir)?.top, this.folders.checkouts(p.path)).map(c => this.checkout(t, p, c, now));
+    if (this.look.under === "trees") return checkouts(p.path, own, dir => this.folders.at(dir)?.top, this.folders.checkouts(p.path)).map(c => this.checkout(t, p, c, now));
     // Everything open here stays in sight, however many there are.
     const live = own.filter(r => r.kind !== "past" || loudest(r) !== "idle" || r.pinned).length;
     const shown = Math.max(live, this.more.get(p.path) ?? (this.look.few || PAGE)), left = own.length - shown;

@@ -191,21 +191,32 @@ impl Usage {
         if now.saturating_sub(old["at"].as_u64().unwrap_or(0)) < age && old["gemini"].is_object() && old["codex"].is_object() {
             return old;
         }
-        let (a, b, c) = tokio::join!(gemini_limits(), codex.limits(), claude::limits());
+        // A slow optional CLI must not hold up the two existing meters or a
+        // Codex reset. Publish them first and release the lock while it finishes.
+        let primary = async move {
+            let (a, b) = tokio::join!(gemini_limits(), codex.limits());
+            self.tell(hub, json!({
+                "at": now, "claude": old["claude"],
+                "gemini": merge_part(&old, "gemini", a.map(|w| json!({"windows": w, "at": now}))),
+                "codex": merge_part(&old, "codex", b.map(|r| codex_part(&r, now))),
+            }));
+            drop(_one);
+        };
+        let ((), c) = tokio::join!(primary, claude::limits());
+        let _one = self.busy.lock().await;
+        let mut v = self.last();
+        // Another refresh may have won, or a reset changed just the Codex part.
+        if v["at"] != now { return v }
         let third = match c {
             Ok(None) => Value::Null,
             Ok(Some(r)) => {
                 let windows = claude_windows(&r);
                 if windows.is_empty() { Value::Null } else { json!({"windows": windows, "at": now}) }
             }
-            Err(e) => merge_part(&old, "claude", Err(e)),
+            Err(e) => merge_part(&v, "claude", Err(e)),
         };
-        let v = json!({
-            "at": now,
-            "claude": third,
-            "gemini": merge_part(&old, "gemini", a.map(|w| json!({"windows": w, "at": now}))),
-            "codex": merge_part(&old, "codex", b.map(|r| codex_part(&r, now))),
-        });
+        if v["claude"] == third { return v }
+        v["claude"] = third;
         self.tell(hub, v)
     }
     fn tell(&self, hub: &Hub, v: Value) -> Value {

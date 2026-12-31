@@ -12,6 +12,9 @@ export const nameOf = id => agentOf(id).name ?? id ?? "";
 const listed = on => Object.entries({ ...FIRST, ...catalog() }).map(([id, a]) => ({ id, ...FIRST[id], ...a })).filter(a => a.name && Boolean(a.installed) === on).sort((a, b) => a.n - b.n);
 /** The ones a person can choose, in the order of the engine. */
 export const here = () => listed(true);
+const priority = { antigravity: 0, claude: 1, codex: 2 };
+export const tabs = agents => [...agents].sort((a, b) => (priority[a.id] ?? 3) - (priority[b.id] ?? 3));
+export const fullName = id => id === "claude" ? "Claude Code" : nameOf(id);
 export const absent = () => listed(false);
 /** The one a new thread begins with: `id`, or the first that is here when that one isn't. */
 export const ready = id => agentOf(id).installed ? id : here()[0]?.id ?? id;

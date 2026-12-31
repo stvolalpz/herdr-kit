@@ -191,7 +191,7 @@ export function buildProjects({ threads, used = [], pins, extra = [], now, mine 
   for (const r of threads) {
     const p = all.get(r.project) ?? { path: r.project, name: base(r.project), at: 0, open: false, marks: [] };
     p.at = Math.max(p.at, r.at);
-    p.open ||= r.kind !== "past" || r.order > 0;
+    p.open ||= r.kind !== "past" || r.order > 0 || Boolean(strays && r.pinned);
     if (r.status in RANK) p.marks.push(r.status);
     all.set(r.project, p);
   }
@@ -373,7 +373,7 @@ export function heir(order, r) {
 }
 
 /** Keep the fork's counters visible before a third plan has ever reported a limit. */
-export const plansOf = data => data?.claude?.windows?.length ? ["gemini", "codex", "claude"] : ["gemini", "codex"];
+export const plansOf = data => limitsOf(data?.claude).left !== null ? ["gemini", "codex", "claude"] : ["gemini", "codex"];
 
 /** What is left in the window that runs out first; the rest is for the tooltip. */
 export function limitsOf(data) {

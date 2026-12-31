@@ -417,12 +417,22 @@ impl Agent for Claude {
     }
 }
 
+fn usage_reply(v: &Value) -> Option<Result<Value>> {
+    let r = &v["response"];
+    if v["type"] != "control_response" || r["request_id"] != "u" { return None }
+    Some(match r["error"].as_str() {
+        Some(e) => Err(anyhow!("{e}")),
+        None if r["subtype"] == "error" || !r["response"].is_object() => Err(anyhow!(said!("Claude Code didn't answer"))),
+        None => Ok(r["response"].clone()),
+    })
+}
+
 /// The plan's limits, as the CLI tells them.
 pub async fn limits() -> Result<Option<Value>> {
     let Some(bin) = crate::acp::known::program("claude", &["~/.local/bin"]) else { return Ok(None) };
     let mut c = Command::new(bin);
     c.args(["-p", "--safe-mode", "--no-session-persistence", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose"]).current_dir(crate::home());
-    proc::ask(c, json!({"type": "control_request", "request_id": "u", "request": {"subtype": "get_usage", "skip_behaviors": true}}), |v| (v["type"] == "control_response").then(|| v["response"]["response"].clone())).await.map(Some)
+    proc::ask(c, json!({"type": "control_request", "request_id": "u", "request": {"subtype": "get_usage", "skip_behaviors": true}}), usage_reply).await?.map(Some)
 }
 
 /// The mode a chat goes on in after its plan is accepted: as the chat keeps it (None: nothing chosen), and the word for it.
@@ -742,6 +752,16 @@ fn question(v: &Value, cwd: &str) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn usage_only_accepts_its_own_successful_reply() {
+        let mut v = json!({"type": "control_response", "response": {"request_id": "other", "error": "offline"}});
+        assert!(usage_reply(&v).is_none());
+        v["response"]["request_id"] = json!("u");
+        assert_eq!(usage_reply(&v).unwrap().unwrap_err().to_string(), "offline");
+        v["response"] = json!({"request_id": "u", "response": {"rate_limits": {}}});
+        assert!(usage_reply(&v).unwrap().unwrap()["rate_limits"].is_object());
+    }
     /// Records of the protocol one after another; what was answered at once.
     fn hear(t: &mut Talk, m: &mut Mapper, l: &[Value]) -> Vec<Value> {
         let back = std::cell::RefCell::new(vec![]);

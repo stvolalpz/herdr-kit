@@ -12,5 +12,7 @@ export function palette(t) {
 
 export const artWidth = (width = 0, height = 0) => Math.max(0, Math.min(560, width, height * 0.62));
 
-const priority = { antigravity: 0, claude: 1, codex: 2 };
-export const tabs = agents => [...agents].sort((a, b) => (priority[a.id] ?? 3) - (priority[b.id] ?? 3));
+// With many agents or custom effort levels the entire menu must scroll.
+export const pinPicker = (width, height, agents, efforts, speeds) =>
+  width >= 370 && height >= 570 && agents <= 3 && efforts <= 5 && speeds <= 2;
+export const keepPicker = (model, acp) => Boolean(model.efforts?.length || model.speeds?.length || acp);

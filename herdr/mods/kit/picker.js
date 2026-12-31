@@ -2,12 +2,12 @@
 import { div } from "gpui-kit";
 import { h_flex, v_flex, InputState } from "gpui-base";
 import { checking, home } from "herdr";
-import { absent, agentOf, here, inShell, loginOf } from "./agents.js";
+import { tabs, fullName, absent, agentOf, here, inShell, loginOf } from "./agents.js";
 import { action } from "./comments.js";
 import { keep, known as kept } from "./known.js";
 import { T } from "./lang.js";
 import { sift } from "./menus.js";
-import { tabs } from "./appearance.js";
+import { pinPicker, keepPicker } from "./appearance.js";
 import * as store from "./store.js";
 import { EFFORTS, modelName, speedsOf, suits, wrong } from "./talk.js";
 import { icon, line, programIcon } from "./ui.js";
@@ -49,7 +49,7 @@ export class Picker {
     ];
     const list = [
       ...few.map(m => this.menus.item(t, `kit-model-${m.id}`, m === known, modelName(m.id, models), null, cx => choose(cx, suits(m, { effort: set.effort, speed: was })), null, null, null,
-        x.chat && Boolean(m.efforts?.length || speedsOf(m).length || agentOf(agent).acp)).when(t.velvet && m === known, el => el.bg("#ff688914"))),
+        x.chat && keepPicker(m, agentOf(agent).acp)).when(t.velvet && m === known, el => el.bg("#ff688914"))),
       ...(this.every && fit.length > few.length ? [div().px(9).py(6).flex_none().text_size(12).text_color(t.dim).child(T`And ${fit.length - few.length} more, narrow the search`)] : []),
       ...(!this.every && few.length < models.length ? [h_flex().id("kit-models-all").h(29).px(9).flex_none().items_center().rounded(8).cursor_pointer().text_size(12.5).text_color(t.dim).hover(s => s.bg(t.hover).text_color(t.foreground)).on_click((_e, cx) => { this.every = true; cx.notify(); }).child(T`${models.length - few.length} more`)] : []),
       ...(!models.length || said ? [v_flex().p(9).gap(8).flex_none().items_start().text_color(t.dim).child(div().line_height("18px").child(said || (said === null ? T("The agent chooses the model itself") : T("Asking for the list of models…"))))
@@ -60,8 +60,7 @@ export class Picker {
       ...(speeds.length && x.speed !== false ? [line(t), ...chips(T("Speed"), "speed", speeds, speed.id),
         div().px(9).pb(6).flex_none().text_size(12).line_height("16px").text_color(t.dim).child(agent === "claude" ? T("Fast is paid from usage credits, beyond the plan") : T("A faster answer uses up the limits sooner"))] : []),
     ];
-    // With many agents or custom effort levels the entire menu must scroll.
-    return x.pinned && here().length <= 3 && efforts.length <= 5 && speeds.length <= 2
+    return x.chat && pinPicker(x.width, x.height, here().length, efforts.length, speeds.length)
       ? { head, list, foot } : [...head, ...list, ...foot];
   }
   /** Installed agents only. Extra agents and small windows can use a second row. */
@@ -71,7 +70,7 @@ export class Picker {
     return h_flex().relative().flex_none().p(2).mb(5).gap(2).rounded(10).bg(t.velvet ? t.background : t.hover).flex_wrap().items_center().text_size(12)
       .children(all.map(a => h_flex().id(`kit-agent-${a.id}`).h(30).gap(5).items_center().justify_center().rounded(8).cursor_pointer().px(7).flex_none().flex_grow(1)
         .when(a.id === agent, el => el.bg(t.velvet ? t.selected : t.popover).shadow_sm()).hover(s => s.text_color(t.foreground))
-        .text_color(a.id === agent ? t.foreground : t.dim).on_click(pick(a)).child(programIcon(t, { agent: a.id }, 13)).child(a.id === "claude" ? "Claude Code" : a.name)))
+        .text_color(a.id === agent ? t.foreground : t.dim).on_click(pick(a)).child(programIcon(t, { agent: a.id }, 13)).child(fullName(a.id))))
       .children(absent().length ? [h_flex().id("kit-agent-more").size(28).flex_none().items_center().justify_center().rounded(7).cursor_pointer().text_color(t.dim).hover(s => s.text_color(t.foreground)).tooltip(T("More agents")).accessibility_label(T("More agents")).on_click((_e, cx) => { this.more = true; cx.notify(); }).child(icon("plus", 14))] : []);
   }
   /** Those that aren't here yet. The person's own terminal runs what their makers tell to run. */

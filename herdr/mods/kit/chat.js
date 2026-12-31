@@ -1062,7 +1062,9 @@ export class Chat {
       .on_drop((e, cx) => { if (p) { p.composer.attach(e.paths); p.composer.focus(); cx.notify(); } });
     const { hidden, paused } = store.artwork();
     const size = t.velvet && !hidden ? artWidth(this.width, this.height) : 0;
-    this.feedTop = Math.max(PAD.top, Math.round(size * 0.49));
+    const feedTop = Math.max(PAD.top, Math.round(size * 0.49));
+    if (p?.ready && p.id !== "new" && !p.stick && !p.place && this.feedTop !== undefined && feedTop !== this.feedTop && p.scroll.offset().y > 0) this.remember(p);
+    this.feedTop = feedTop;
     root.when(t.velvet, el => el.rounded(15).overflow_hidden().border_1().border_color(t.border))
       .child(t.velvet ? scene(this.width, this.height, size, paused || this.big) : div().absolute());
     // The page that comes next is made ready where nobody sees it.
@@ -1171,7 +1173,7 @@ export class Chat {
     return this.menus.menu(t, "model", label, { about: fast ? T`Agent and model, speed: ${speed.name}` : T("Agent and model"), width: Math.max(220, Math.min(374, this.wide)), anchor: "bottom_right",
       look: el => el.max_w(Math.max(100, Math.min(260, this.wide - 155))).when(t.velvet, x => x.bg("#ffffff0d").border_1().border_color("#ffffff15")),
       opened: cx => this.picker.opened(cx, agent, known), items: () => this.picker.items(t, {
-      pinned: this.wide >= 370 && this.height >= 570, chat: true, agent, set, actual, choose: (cx, x) => this.choose(cx, p, x), at: () => ({ project: p.state?.project ?? store.draft().project, folder: p.cwd }),
+      width: this.wide, height: this.height, chat: true, agent, set, actual, choose: (cx, x) => this.choose(cx, p, x), at: () => ({ project: p.state?.project ?? store.draft().project, folder: p.cwd }),
       hire: (cx, id) => { if (p.id === "new") store.setAgent(id); else if (id !== agent) cx.spawn(cx => this.guard(cx, () => this.hire(p, id))); },
     }) });
   }

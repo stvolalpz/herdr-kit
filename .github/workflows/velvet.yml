@@ -2,7 +2,7 @@ name: Velvet bench
 on:
   push:
     branches: [feature/velvet]
-    paths: ['herdr/mods/kit/**', 'src/**', '.github/workflows/velvet.yml', 'bench/velvet.sh']
+    paths: ['herdr/mods/kit/**', 'src/**', '.github/workflows/velvet.yml', 'bench/velvet.sh', 'bench/agy.sh', 'bench/push.sh']
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,7 +25,7 @@ jobs:
           build=$!
           cargo build --locked
           wait "$build"
-          docker run -d --name "$BENCH" --init -v "$PWD":/repo:ro -v "$PWD/bench/shots":/shots "$BENCH" sleep infinity
+          docker run -d --name "$BENCH" --init -e KIT_VELVET=1 -v "$PWD":/repo:ro -v "$PWD/bench/shots":/shots "$BENCH" sleep infinity
           docker exec "$BENCH" sh -c 'mkdir -p ~/.local/bin && cp /repo/target/debug/herdr-kitd ~/.local/bin/'
           docker exec "$BENCH" bash /repo/bench/start.sh
           bench/bench demo

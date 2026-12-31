@@ -314,6 +314,7 @@ test("a handoff needs a quiet source, tasks can start during a turn but never be
 test("the two fork counters stay in place when a third plan reports limits", () => {
   expect(plansOf(null)).toEqual(["gemini", "codex"]);
   expect(plansOf({ claude: { windows: [], error: "offline" } })).toEqual(["gemini", "codex"]);
+  expect(plansOf({ claude: { windows: [{ plan: false, percent: 50 }] } })).toEqual(["gemini", "codex"]);
   const claude = { windows: [{ name: "Week", plan: true, percent: 25 }], error: "offline" };
   expect(plansOf({ claude })).toEqual(["gemini", "codex", "claude"]);
   expect(limitsOf(claude).left).toBe(75);
@@ -321,4 +322,9 @@ test("the two fork counters stay in place when a third plan reports limits", () 
 
 test("a new sidebar keeps the threads under their checkouts", () => {
   expect(LOOK).toMatchObject({ list: "projects", under: "trees", unfold: "many", few: 0 });
+});
+
+test("an old pinned thread keeps its project in the project-only list", () => {
+  const threads = [{ project: "/shop", at: 1, kind: "past", order: 0, pinned: true }];
+  expect(buildProjects({ threads, pins: [], now, strays: true })[0]?.open).toBe(true);
 });

@@ -16,7 +16,7 @@ import { again, letGo, sought } from "./seats.js";
 import { Selections } from "./selection.js";
 import { measured, zoom } from "./size.js";
 import * as store from "./store.js";
-import { loginOf, nameOf, other } from "./agents.js";
+import { fullName, loginOf, nameOf, other } from "./agents.js";
 import { agentsOf, isAgent, letter, parts, runInfo, stepTitle, took } from "./talk.js";
 import { thumbnail } from "./file-tools.js";
 import { blank, coming, copyButton, icon, iconButton, line, programIcon, shown, spinner, tone } from "./ui.js";
@@ -123,7 +123,7 @@ export class Turn extends View {
     if (block.first !== false && side !== "after" && agent) {
       reply.child(h_flex().gap(8).items_center().text_size(13).text_color(t.foreground)
         .child(h_flex().size(25).items_center().justify_center().rounded(8).bg(t.selected).child(programIcon(t, { agent }, 16)))
-        .child(div().font_semibold().child(nameOf(agent))));
+        .child(div().font_semibold().child(fullName(agent))));
     }
     return out.child(reply.child(this.pieces(rows.slice(start))));
   }

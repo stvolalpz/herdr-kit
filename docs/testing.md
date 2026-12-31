@@ -63,6 +63,8 @@ S
 
 `BLINK`: a part of the window was empty for a moment. `JERK`: the feed jumped there and back. `flash`: a noticeable leap within one frame. The frames are in `bench/shots/name.png`: compare the words of the report with them, an answer to two quick edits looks like a jerk too. The bench draws with the processor, so a frame lasts 15–60 ms: the order of frames is real there, their rate isn't.
 
+The Velvet bench in the fork uses `KIT_VELVET=1` inside its disposable container for three stand-ins including Antigravity. After the demo, `bench/bench do < bench/velvet.sh` captures the dark and light windows, picker, meters and long chat. The workflow stores demo screenshots for three days.
+
 The pictures of the README come from the story `STORY` in `tests/fake-claude.ts`, which `bench/bench demo` runs: they show words, not the answers of a stand-in.
 
 `tests/fake-codex.ts` stands in for Codex and understands `slow`, `steps`, `plan`, `limit` and `recall`, which repeats what it was told before the message.
