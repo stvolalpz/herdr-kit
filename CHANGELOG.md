@@ -8,6 +8,7 @@ What changes for the people who use herdr-kit. The format is [Keep a Changelog](
 
 ### Added
 
+- Velvet brings an animated ASCII heart and translucent messages to dark themes. New layouts show projects and files side by side with chat. One picker groups agent tabs, models and effort.
 - The sidebar keeps the Antigravity (Gemini) and Codex meters and adds Claude Code when it reports plan limits.
 
 ## [0.24.2] - 2026-12-28

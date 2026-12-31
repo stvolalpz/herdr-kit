@@ -1,5 +1,10 @@
 // Russian, by the English text in the code. Forms for 1, 2 and 5 are divided by "|"; "##" tells apart meanings that Russian says differently.
 export default {
+  "All threads under their project and branch": "Все чаты под проектами и ветками",
+  "Pause background": "Остановить анимацию фона",
+  "Animate background": "Включить анимацию фона",
+  "Hide the heart": "Скрыть сердце",
+  "Show the heart": "Показать сердце",
   "Run tests": "Запуск тестов",
   "Search files": "Поиск по файлам",
   "Check changes": "Проверка изменений",

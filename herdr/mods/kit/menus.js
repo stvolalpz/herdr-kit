@@ -27,10 +27,10 @@ export class Menus {
       .child(v_flex().id(`kit-menu-${id}-list`).w_full().min_h(0).overflow_y_scroll().children(items.list)).child(v_flex().w_full().flex_none().children(items.foot));
   }
   /** A line of a menu. `lead` stands before the words, `tail` is a quiet word after them. `off`: { label, run }, takes it out of the list; the menu stays open. */
-  item(t, id, on, label, about, run, lead, tail, off) {
+  item(t, id, on, label, about, run, lead, tail, off, stay = false) {
     const over = Boolean(off) && this.over === id;
     return h_flex().id(id).w_full().px(9).py(about ? 6 : 0).when(!about, el => el.h(31)).gap(9).flex_none().items_center().rounded(8).cursor_pointer().hover(s => s.bg(t.hover))
-      .on_click((_e, cx) => { run(cx); this.close(); cx.notify(); })
+      .on_click((_e, cx) => { run(cx); if (!stay) this.close(); cx.notify(); })
       .children(lead ? [lead] : [])
       .child(v_flex().flex_1().min_w(0).child(div().truncate().child(label)).when(Boolean(about), el => el.child(div().text_size(12).line_height("16px").text_color(t.dim).child(about))))
       .children(tail ? [div().flex_none().text_size(12).text_color(t.dim).child(tail)] : [])

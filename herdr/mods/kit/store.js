@@ -8,7 +8,7 @@ export { on } from "./openers.js";
 export { revealed };
 import { ready } from "./agents.js";
 import { lang, T } from "./lang.js";
-import { buildProjects, buildThreads, guestsOf, heir, LOOK, turned, UNREAD, usedOf } from "./model.js";
+import { buildProjects, buildThreads, guestsOf, heir, LOOK, PREVIOUS_LOOK, turned, UNREAD, usedOf } from "./model.js";
 import { format } from "./code.js";
 import { mail, talk } from "./mail.js";
 import { leads, wrong } from "./talk.js";
@@ -24,11 +24,11 @@ export const choose = path => { if (path !== chosen()) setShared(CHOSEN, path); 
 const saved = () => { const l = shared(LOOKED); return !l || l.v === 2 ? l : { ...l, group: "none", calm: "same" }; };
 /** How the sidebar looks: model.js has what there is to choose from. */
 export const look = () => {
-  const l = { ...LOOK, ...saved() };
+  const kept = saved(), l = kept ? { ...PREVIOUS_LOOK, ...kept } : LOOK;
   // With no list of threads beside them, they have to be under their projects.
   return l.list === "projects" && l.under === "none" ? { ...l, under: "threads" } : l;
 };
-export const setLook = l => setShared(LOOKED, { ...saved(), ...l, v: 2 });
+export const setLook = l => setShared(LOOKED, { ...look(), ...l, v: 2 });
 /** The share of the sidebar its upper part takes at most. */
 export const share = () => shared(SHARE) ?? 0.5;
 export const setShare = n => setShared(SHARE, Math.round(n * 1000) / 1000);
@@ -447,3 +447,6 @@ export const copyNotes = (cx, list, home) => cx.write_to_clipboard(format(list, 
 export const openLimits = () => open({ kind: "popup", width: 300, props: { view: "limits" } });
 export const autoLimits = () => !!shared("kit.autoLimits");
 export const toggleLimits = () => setShared("kit.autoLimits", !autoLimits());
+
+export const artwork = () => shared("kit.velvet") ?? {};
+export const setArtwork = change => setShared("kit.velvet", { ...artwork(), ...change });

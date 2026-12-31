@@ -273,7 +273,9 @@ export function checkouts(path, rows, topOf, known) {
 const THREADS = { group: "none", row: "two", calm: "same", step: true, icon: "agent", branch: true };
 const PROJECTS = { mark: "folder", under: "threads", nest: "line", few: 5, unfold: "many", count: false };
 /** Starting points to compare; what is listed, heights, size and how long stay as they are. */
+const VELVET = { ...THREADS, ...PROJECTS, list: "projects", under: "trees", few: 0 };
 export const LOOKS = [
+  { id: "velvet", name: "Velvet", about: T("All threads under their project and branch"), ...VELVET },
   { id: "t3", name: "T3 Code", about: T("Cards: the project, the thread and its branch"), list: "threads", ...THREADS, row: "card", icon: "letters" },
   { id: "orca", name: "Orca", about: T("Projects with branches on top, all threads below"), list: "split", first: "projects", lower: "all", ...THREADS, ...PROJECTS, mark: "letters", under: "trees" },
   { id: "herdr", name: "Herdr", about: T("Projects on top, agents by urgency below"), list: "split", first: "projects", lower: "live", ...THREADS, row: "line", step: false, group: "status", ...PROJECTS, mark: "letters", under: "none" },
@@ -283,7 +285,8 @@ export const LOOKS = [
   { id: "dense", name: T("Dense"), about: T("A line for a thread, fits the most"), list: "threads", ...THREADS, row: "line", step: false, branch: false },
 ];
 /** What a new person sees, the first of them. */
-export const LOOK = { mine: false, first: "projects", lower: "live", ...THREADS, ...PROJECTS, list: "threads", row: "card", icon: "letters", high: 1, scale: 1 };
+export const PREVIOUS_LOOK = { mine: false, first: "projects", lower: "live", ...THREADS, ...PROJECTS, list: "threads", row: "card", icon: "letters", high: 1, scale: 1 };
+export const LOOK = { ...PREVIOUS_LOOK, ...VELVET };
 export const lookId = l => LOOKS.find(x => Object.entries(x).every(([k, v]) => ["id", "name", "about"].includes(k) || l[k] === v))?.id ?? null;
 
 const NAMES = { pinned: T("Pinned"), waits: T("Need you"), check: T("Done"), works: T("Working##many"), recent: T("Recent"), all: T("Threads"), today: T("Today"), yesterday: T("Yesterday"), week: T("This week"), older: T("Earlier") };

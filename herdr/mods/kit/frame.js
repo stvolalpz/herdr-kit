@@ -1,3 +1,4 @@
+import { reducedMotion } from "./motion.js";
 import { nativeWindows } from "./platform.js";
 import { div, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
@@ -269,6 +270,7 @@ export class Bar {
     const r = o?.new ? { title: T("New thread"), project: store.draft().project } : this.mine(all) ?? (o && { ...o, kind: "past", title: o.title || T("New thread") });
     const open = store.panelShown(), up = r?.parent && this.chats.list.find(c => c.id === r.parent);
     const lights = sidebar?.hidden && w?.platform === "macos" && !w.fullscreen ? 76 / zoom() : 0;
+    const { paused, hidden } = store.artwork();
     const controls = captionMode(w, this.room), compact = controls === "compact";
     const caption = (action, glyph, label) => h_flex().id("kit-window-" + action)
       .w(compact ? 28 : 36).h(30).flex_none().items_center().justify_center().rounded(6)
@@ -303,6 +305,9 @@ export class Bar {
             transfers(r).length && iconButton(t, "kit-handoff", "handoff", T("Hand off or assign a task…"), () => store.openHandoff(r)),
             r.kind === "agent" && r.session && !busy(r) && iconButton(t, "kit-to-chat", "comment", T("Open in the chat"), () => store.please("chat", r)),
           ].filter(Boolean))))
+      .when(t.velvet, el => el
+        .when(!hidden && !reducedMotion(), x => x.child(iconButton(t, "kit-motion", paused ? "play" : "pause", paused ? T("Animate background") : T("Pause background"), () => store.setArtwork({ paused: !paused }))))
+        .child(iconButton(t, "kit-heart", "heart", hidden ? T("Show the heart") : T("Hide the heart"), () => store.setArtwork({ hidden: !hidden }), 16).text_color(hidden ? t.dim : t.accent)))
       .child(toggle("files", "files", T("Files")))
       .child(toggle("changes", "git-compare", T("Changes")))
       .child(toggle("side", "terminal", T("Terminal")))

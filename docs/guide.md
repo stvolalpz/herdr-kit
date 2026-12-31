@@ -8,7 +8,7 @@ How to use herdr-kit once it is [installed](../README.md#install). The keys name
 
 1. ⌘N, or the pencil above the list.
 2. Under the field choose the project (“Add a folder…” is there too), the branch and the place: **Current checkout** is the project's own folder, **New worktree** a separate folder with its own branch. A project you don't need leaves the list by the cross on its row, see [Projects](#projects).
-3. On the right in the field are the agent, its model, how hard it thinks and, where the model has it, its [speed](#fast-mode).
+3. Click the model button in the message field. Choose an installed agent at the top, then a model. Effort and [speed](#fast-mode) appear below when supported. The plus button lists other agents you can install.
 4. Under the field on the right, by the shield, is what the agent does without asking:
 
    | Access | What it means |
@@ -35,7 +35,8 @@ A thread keeps its place until you close it. Only the mark changes:
 
 - ⌘1 … ⌘9 opens a thread by its place, ⌘⌥↓ and ⌘⌥↑ the neighbour, ⌘⇧U the next one that needs you.
 - ⌘W or the cross closes, ⌘⇧T brings the last one back. A closed one stays on the disk, and the search above the list finds it: it goes through all sessions, those begun in a terminal too.
-- The sliders beside the search change the look: seven ready ones and single settings, the font among them.
+- New installations show projects and branches on the left and files on the right. Use the sliders beside search to choose one of eight layouts, including Velvet, or adjust the font and other settings. Updates keep your layout and panel choices.
+- In dark themes, the heart above the conversation hides or shows the ASCII artwork. Use the pause button beside it to stop or resume the animation.
 
 ## The conversation
 

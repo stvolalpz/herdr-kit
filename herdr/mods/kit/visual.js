@@ -1,4 +1,5 @@
 // One visual in an answer: charts, sliders, tabs, maps. A view of its own, so a pointer over it or a slider redraws only it.
+import { palette } from "./appearance.js";
 import { div, View } from "gpui-kit";
 import { h_flex, Slider, SliderIndicator, SliderState, SliderThumb, SliderTrack, v_flex } from "gpui-base";
 import { theme } from "herdr";
@@ -61,7 +62,7 @@ export class Visual extends View {
   }
 
   render() {
-    const m = this.host.engine.meter, draw = () => this.draw(theme(), this.spec);
+    const m = this.host.engine.meter, draw = () => this.draw(palette(theme()), this.spec);
     return this.spec ? m?.watching ? m.time("visual", draw) : draw() : div();
   }
   draw(t, spec) {

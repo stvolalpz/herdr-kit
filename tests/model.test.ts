@@ -155,7 +155,7 @@ test("the list is cut by what it wants from the person, by time or not at all", 
 });
 test("every starting look is known by its choices", () => {
   expect(LOOKS.map(({ id, name, about, ...x }) => lookId({ ...LOOK, scale: 1.2, ...x }))).toEqual(LOOKS.map(x => x.id));
-  expect([lookId(LOOK), lookId({ ...LOOK, icon: "none" })]).toEqual(["t3", null]);
+  expect([lookId(LOOK), lookId({ ...LOOK, icon: "none" })]).toEqual(["velvet", null]);
 });
 test("the lower part has only what goes on", () => {
   const r = (id: string, more = {}) => ({ id, key: id, kind: "past", status: "idle", at: 1e12, ...more });
@@ -317,4 +317,8 @@ test("the two fork counters stay in place when a third plan reports limits", () 
   const claude = { windows: [{ name: "Week", plan: true, percent: 25 }], error: "offline" };
   expect(plansOf({ claude })).toEqual(["gemini", "codex", "claude"]);
   expect(limitsOf(claude).left).toBe(75);
+});
+
+test("a new sidebar keeps the threads under their checkouts", () => {
+  expect(LOOK).toMatchObject({ list: "projects", under: "trees", unfold: "many", few: 0 });
 });

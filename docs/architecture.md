@@ -199,6 +199,8 @@ The agent writes a ```` ```visual ```` block with JSON in its answer, the chat d
 
 ## Motion
 
+In dark themes Velvet places one background behind both chat pages. Native loops move the two halves of the ASCII heart and vary the glow. Pausing or hiding it removes the loops. The first page includes space for the artwork in both its layout and the cached scroll plan. Reply cards keep the measured views of their pieces.
+
 Herdr draws all motion itself, the mod's code does not run during it. The rules and durations are in `motion.js`: appearing, leaving, collapsing. With "Reduce motion" turned on in macOS there are no animations. `spin` and `loop` in Herdr run 30 times a second, so the spinner is an arc with a fading tail.
 
 What changed before your eyes moves. What the person has gone to simply stands in its place. Hence:

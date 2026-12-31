@@ -1,3 +1,4 @@
+import { palette } from "./appearance.js";
 import { absolute } from "./platform.js";
 // Files of the thread on screen: a tree with search, and in its place the open file.
 import { div } from "gpui-kit";
@@ -202,7 +203,7 @@ export class Files {
     const w = this.doc && this.width || Math.floor(store.roomFor("code")), until = Date.now() + PATIENCE;
     this.preparing = d;
     try {
-      while (n === this.nth && !this.repo.away && Date.now() < until && this.docs.get(d.full) === d && !this.viewer.ready(theme(), this.cx, d, this.form(d) ?? (this.reading(d) ? "md" : null), w >= WIDE ? w - SIDE : w, (this.height ?? 700) - 42)) await this.cx.sleep(8);
+      while (n === this.nth && !this.repo.away && Date.now() < until && this.docs.get(d.full) === d && !this.viewer.ready(palette(theme()), this.cx, d, this.form(d) ?? (this.reading(d) ? "md" : null), w >= WIDE ? w - SIDE : w, (this.height ?? 700) - 42)) await this.cx.sleep(8);
     } finally { if (this.preparing === d) this.preparing = null; }
   }
   /** Reads the file again; unsaved edits stay and the newer version waits for a decision. True when there is something new in it. */
@@ -258,7 +259,7 @@ export class Files {
     if (h && !h.old) { this.write(cx, d, h, true); store.keepHalf(d.root, d.path, null); cx.notify(); }
   }
   edit(d) {
-    const t = theme(), f = codeFont();
+    const t = palette(theme()), f = codeFont();
     d.language = editorLanguage(d.path, d.text);
     d.editor = EditorState.new({
       language: d.language, value: d.text, readonly: Boolean(d.fixed), font_family: f.family, font_size: f.size, soft_wrap: isMarkdown(d.path), hard_tabs: /^\t/m.test(d.text),

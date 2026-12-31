@@ -100,7 +100,7 @@ export class Composer {
     field = act(field, "kit_escape", cx => this.host.escape(cx));
     field = act(field, "kit_recall_up", () => this.recall(1)); field = act(field, "kit_recall_down", () => this.recall(-1));
     const all = [...chips, ...this.files.map((f, i) => chip(t, `kit-file-${i}`, f, { engine: this.host.engine, open: () => store.openFile(null, f.path), menu: menuFor(f), drop: () => { this.files.splice(i, 1); this.host.changed(); } })).map((x, i) => motion.enter(`chip-${this.files[i].path}`, x, { place: x => x.flex_none() }))];
-    const card = v_flex().id("kit-card").w_full().rounded(16).border_1().border_color(focused ? t.input : t.border).bg(t.raised).shadow_sm()
+    const card = v_flex().id("kit-card").w_full().rounded(16).border_1().border_color(focused ? t.input : t.border).bg(t.velvet ? "#2c252cf5" : t.raised).shadow_sm().when(t.velvet, el => el.shadow_md().border_color(focused ? t.input : "#fbdde451"))
       .on_click(() => this.focus())
       .children(note ? [motion.enter("note", note, { rise: 0 })] : [])
       .when(all.length > 0, el => el.child(h_flex().flex_wrap().gap(8).items_end().px(13).pt(13).children(all)))

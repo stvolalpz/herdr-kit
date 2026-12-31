@@ -1,4 +1,5 @@
 // Projects or threads, the plan limits, the bar above the thread, the chat, files and changes. One mod, one part per copy.
+import { palette } from "./appearance.js";
 import { View } from "gpui-kit";
 import { checking, props, run, theme } from "herdr";
 import { Sidebar, Top } from "./lists.js";
@@ -45,7 +46,10 @@ export default class Kit extends View {
     return this.meter.time("draw", () => this.draw(cx));
   }
   draw(cx) {
-    let el = this.part.render(theme(), cx).font_family(face()).on_modifiers_changed(watchHold);
+    const t = palette(theme());
+    let el = this.part.render(t, cx)
+      .when(t.velvet && ["top", "list", "foot", "bar"].includes(this.name), x => x.bg(t.chrome))
+      .when(t.velvet && ["files", "changes"].includes(this.name), x => x.bg(t.background).rounded(14).border_1().border_color(t.border)).font_family(face()).on_modifiers_changed(watchHold);
     // The chat has a context of its own.
     if (this.name !== "chat") el = el.key_context("KitPart");
     for (const k of this.held) el = el.on_action(`kit_key_${k}`, () => run(`kit.${k}`));

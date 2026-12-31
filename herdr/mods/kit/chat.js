@@ -1,4 +1,6 @@
 // The chat in the middle: a new one, or a conversation with an agent.
+import { artWidth } from "./appearance.js";
+import { scene } from "./velvet.js";
 import { div } from "gpui-kit";
 import { h_flex, v_flex, Input, InputState, ScrollHandle, Scrollbar } from "gpui-base";
 import { checking, home, pickFiles, window } from "herdr";
@@ -339,6 +341,7 @@ export class Chat {
 
   /** What has to be drawn now: what `plan` says, and for each turn `look`: all else it shows, as one text. */
   plan(p) {
+    p.top = this.feedTop;
     const o = viewport(p);
     const all = `${this.wide} ${zoom()} ${fontKey()} ${p.state?.status} ${p.state?.session} ${p.state?.legs?.length} ${p.open.rev} ${p.mark?.hit ?? ""} ${this.found?.hit ?? ""} ${pictures()}`;
     if (p.past && o.body.length) o.body.at(-1).last = false;
@@ -1057,6 +1060,11 @@ export class Chat {
         if (p?.ready && !p.stick && !p.place && this.width !== undefined) this.remember(p);
         this.width = w; this.height = h; cx.notify(); } })
       .on_drop((e, cx) => { if (p) { p.composer.attach(e.paths); p.composer.focus(); cx.notify(); } });
+    const { hidden, paused } = store.artwork();
+    const size = t.velvet && !hidden ? artWidth(this.width, this.height) : 0;
+    this.feedTop = Math.max(PAD.top, Math.round(size * 0.49));
+    root.when(t.velvet, el => el.rounded(15).overflow_hidden().border_1().border_color(t.border))
+      .child(t.velvet ? scene(this.width, this.height, size, paused || this.big) : div().absolute());
     // The page that comes next is made ready where nobody sees it.
     const next = this.next && this.pages.get(this.next);
     if (next?.ready) root.child(this.feed(t, next)).child(v_flex().id("kit-behind").absolute().left(0).right(0).bottom(0).opacity(0).child(this.dock(t, next)));
@@ -1160,8 +1168,10 @@ export class Chat {
   pickModel(t, p, set) {
     const agent = p.id === "new" ? p.agent : upNext(p.state) ?? p.agent, actual = agent === p.agent ? p.state?.actual_model : null, { name, known, effort, speed, fast } = this.picker.now(agent, set, actual);
     const label = [...(here().length ? [programIcon(t, { agent }, 13)] : []), div().min_w(0).truncate().text_color(t.foreground).child(name), ...(effort && this.wide >= 330 ? [div().flex_none().text_color(t.dim).child(EFFORTS[effort] ?? effort)] : []), ...(fast ? [icon("bolt", 12).text_color(t.accent)] : []), down(t)];
-    return this.menus.menu(t, "model", label, { about: fast ? T`Agent and model, speed: ${speed.name}` : T("Agent and model"), width: 290, anchor: "bottom_right", opened: cx => this.picker.opened(cx, agent, known), items: () => this.picker.items(t, {
-      agent, set, actual, choose: (cx, x) => this.choose(cx, p, x), at: () => ({ project: p.state?.project ?? store.draft().project, folder: p.cwd }),
+    return this.menus.menu(t, "model", label, { about: fast ? T`Agent and model, speed: ${speed.name}` : T("Agent and model"), width: Math.max(220, Math.min(374, this.wide)), anchor: "bottom_right",
+      look: el => el.max_w(Math.max(100, Math.min(260, this.wide - 155))).when(t.velvet, x => x.bg("#ffffff0d").border_1().border_color("#ffffff15")),
+      opened: cx => this.picker.opened(cx, agent, known), items: () => this.picker.items(t, {
+      pinned: this.wide >= 370 && this.height >= 570, chat: true, agent, set, actual, choose: (cx, x) => this.choose(cx, p, x), at: () => ({ project: p.state?.project ?? store.draft().project, folder: p.cwd }),
       hire: (cx, id) => { if (p.id === "new") store.setAgent(id); else if (id !== agent) cx.spawn(cx => this.guard(cx, () => this.hire(p, id))); },
     }) });
   }
@@ -1190,7 +1200,7 @@ export class Chat {
       flush(); return out;
     };
     const column = kids => this.motion.shifted(v_flex().w(this.wide).flex_none().children(kids.filter(Boolean)));
-    const lift = p.lift, up = lift?.step ? before.reduce((y, w) => y + (p.heights.get(w.key) ?? 0) + w.gap, (more ? HEAD : PAD.top) - HEAD) : 0;
+    const lift = p.lift, up = lift?.step ? before.reduce((y, w) => y + (p.heights.get(w.key) ?? 0) + w.gap, (more ? HEAD : this.feedTop) - HEAD) : 0;
     if (lift?.step === 2) {
       const off = p.scroll.offset().y;
       lift.offset ??= off; lift.up = up;
@@ -1202,7 +1212,7 @@ export class Chat {
     const older = column([
       (more || lift && !lift.step) && pending("before"),
       ...(lift && !lift.step ? [div().absolute().top(0).left(0).opacity(0).child(column(part(before)))] : part(before)),
-    ]).pt(PAD.top);
+    ]).pt(more || lift && !lift.step ? PAD.top : this.feedTop);
     const body = column([...part(rest, true), p.past && !p.tail && pending("after"), !all.length && p.ready && div().py(40).text_center().text_color(t.dim).child(T("Write the first message"))]).pb(18);
     const row = (part, el) => measured(h_flex().id(`kit-${part}-${p.id}`).w_full().flex_none().items_start().justify_center().child(up ? el.relative().top(lift.step === 1 ? -up : 0).transition("top", { duration: 1, easing: "linear" }) : el), ({ h }) => { p.tall[part] = h; });
     // The end stays right over the field while that grows and shrinks, by the layout alone: a scroll told from here comes a frame late.
@@ -1314,7 +1324,7 @@ export class Chat {
 
   /** `herdr-app check` has no engine: one of each, so it tests the drawing too. */
   sample(cx) {
-    this.at = "s"; this.want = store.opened().at; this.width = 900;
+    this.at = "s"; this.want = store.opened().at; this.width = 900; this.height = 760;
     this.catalog = this.picker.catalog = { claude: { models: [{ id: "opus", name: "Opus 5.6", efforts: ["low", "high"], speeds: [{ id: "fast", name: "Fast" }] }], now: { model: "opus", mode: "full" } } };
     const p = this.page(cx, "s", "claude", "/a"), tool = (id, x) => ({ id, kind: "tool", tool: { icon: "terminal", title: id, st: "ok", ...x }, ts: 2000 });
     p.ready = true; p.branch = "main"; p.stick = false; p.older = 3;

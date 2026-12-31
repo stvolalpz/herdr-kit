@@ -80,7 +80,8 @@ fn layout(mut root: Value, was: Option<Value>) -> Result<Value> {
     // What is pressed in a terminal opens in our panel.
     let others = all.get("link_handlers").and_then(Value::as_array).cloned().unwrap_or_default();
     all.insert("link_handlers".into(), std::iter::once(json!("kit")).chain(others.into_iter().filter(|m| m != "kit")).collect());
-    // A second setup keeps the sizes and panels the person set.
+    // Show both sides on first use. A second setup keeps the person's choices.
+    for id in ["sidebar", "panel"] { need(&mut root, id)?["hidden"] = false.into(); }
     if let Some(mut was) = was {
         for id in ["sidebar", "panel"] {
             let (Some(old), Some(now)) = (find(&mut was, id), find(&mut root, id)) else { continue };
@@ -273,7 +274,11 @@ mod tests {
     }
     #[test]
     fn the_layout_is_herdrs_own_with_our_blocks() {
-        let mut l = layout(main(), None).unwrap();
+        let mut base = main();
+        find(&mut base, "panel").unwrap()["hidden"] = true.into();
+        let mut l = layout(base, None).unwrap();
+        assert_eq!(find(&mut l, "panel").unwrap()["hidden"], false);
+        assert_eq!(find(&mut l, "sidebar").unwrap()["hidden"], false);
         assert_eq!(l["link_handlers"], json!(["kit", "files"]));
         assert!(l.get("preview").is_none() && l["options"].get("helpers").is_none());
         assert_eq!(find(&mut l, "center").unwrap()["children"][0]["id"], "main");

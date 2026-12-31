@@ -7,7 +7,7 @@ import { action } from "./comments.js";
 import { keep, known as kept } from "./known.js";
 import { T } from "./lang.js";
 import { sift } from "./menus.js";
-import { pill } from "./motion.js";
+import { tabs } from "./appearance.js";
 import * as store from "./store.js";
 import { EFFORTS, modelName, speedsOf, suits, wrong } from "./talk.js";
 import { icon, line, programIcon } from "./ui.js";
@@ -43,27 +43,35 @@ export class Picker {
       h_flex().px(5).pb(4).gap(3).flex_none().flex_wrap().children(all.map(x => h_flex().id(`kit-${key}-${x.id}`).h(26).px(9).items_center().rounded(7).cursor_pointer().text_size(12.5).text_color(x.id === on ? t.foreground : t.muted).when(x.id === on, el => el.bg(t.selected)).hover(s => s.bg(t.hover))
         .on_click((_e, cx) => { choose(cx, { [key]: x.id }); this.menus.close(); cx.notify(); }).child(x.name)))];
     const q = this.every ? this.models.value().trim().toLowerCase() : "", fit = models.filter(m => m.name.toLowerCase().includes(q) || m.id.toLowerCase().includes(q)), few = this.every ? fit.slice(0, 80) : models.filter((m, i) => i < 5 || m === known), efforts = known?.efforts ?? [], said = this.offered?.get(`${agent}:`);
-    return [
+    const head = [
       this.team(t, x),
       ...(this.every && models.length > 12 ? [sift(t, this.models), line(t)] : []),
-      ...few.map(m => this.menus.item(t, `kit-model-${m.id}`, m === known, modelName(m.id, models), null, cx => choose(cx, suits(m, { effort: set.effort, speed: was })))),
+    ];
+    const list = [
+      ...few.map(m => this.menus.item(t, `kit-model-${m.id}`, m === known, modelName(m.id, models), null, cx => choose(cx, suits(m, { effort: set.effort, speed: was })), null, null, null,
+        x.chat && Boolean(m.efforts?.length || speedsOf(m).length || agentOf(agent).acp)).when(t.velvet && m === known, el => el.bg("#ff688914"))),
       ...(this.every && fit.length > few.length ? [div().px(9).py(6).flex_none().text_size(12).text_color(t.dim).child(T`And ${fit.length - few.length} more, narrow the search`)] : []),
       ...(!this.every && few.length < models.length ? [h_flex().id("kit-models-all").h(29).px(9).flex_none().items_center().rounded(8).cursor_pointer().text_size(12.5).text_color(t.dim).hover(s => s.bg(t.hover).text_color(t.foreground)).on_click((_e, cx) => { this.every = true; cx.notify(); }).child(T`${models.length - few.length} more`)] : []),
       ...(!models.length || said ? [v_flex().p(9).gap(8).flex_none().items_start().text_color(t.dim).child(div().line_height("18px").child(said || (said === null ? T("The agent chooses the model itself") : T("Asking for the list of models…"))))
         .children(this.offered?.get(`why:${agent}:`) === "login" ? [action(t, "kit-agent-login", T("Log in"), false, () => { const { project, folder } = x.at(); this.menus.close(); store.start(project ?? null, loginOf(agent), folder ?? home()); })] : [])] : []),
+    ];
+    const foot = [
       ...(efforts.length ? [line(t), ...chips(T("Effort"), "effort", efforts.map(e => ({ id: e, name: EFFORTS[e] ?? e })), effort)] : []),
       ...(speeds.length && x.speed !== false ? [line(t), ...chips(T("Speed"), "speed", speeds, speed.id),
         div().px(9).pb(6).flex_none().text_size(12).line_height("16px").text_color(t.dim).child(agent === "claude" ? T("Fast is paid from usage credits, beyond the plan") : T("A faster answer uses up the limits sooner"))] : []),
     ];
+    // With many agents or custom effort levels the entire menu must scroll.
+    return x.pinned && here().length <= 3 && efforts.length <= 5 && speeds.length <= 2
+      ? { head, list, foot } : [...head, ...list, ...foot];
   }
-  /** The agents to choose from. Two stand side by side, more take as many rows as they need. */
+  /** Installed agents only. Extra agents and small windows can use a second row. */
   team(t, { agent, hire }) {
-    const all = here(), two = all.length === 2, at = all.findIndex(a => a.id === agent);
-    const pick = a => (_e, cx) => { this.every = false; hire(cx, a.id); this.offer(cx, a.id); cx.notify(); };
-    return h_flex().relative().flex_none().p(2).mb(5).gap(two ? 0 : 2).rounded(9).bg(t.hover).when(!two, el => el.flex_wrap())
-      .children(two && at >= 0 ? [pill(t, "kit-agent", 2 + at * 122, 122, 28, 2, 7)] : [])
-      .children(all.map(a => h_flex().id(`kit-agent-${a.id}`).h(28).gap(7).items_center().justify_center().rounded(7).cursor_pointer().when(two, el => el.w(122)).when(!two, el => el.px(9).when(a.id === agent, el => el.bg(t.popover)).hover(s => s.text_color(t.foreground)))
-        .text_color(a.id === agent ? t.foreground : t.dim).on_click(pick(a)).child(programIcon(t, { agent: a.id }, 13)).child(a.name)))
+    const all = tabs(here());
+    const pick = a => (_e, cx) => { this.every = false; this.models.set_value(""); hire(cx, a.id); this.offer(cx, a.id); cx.notify(); };
+    return h_flex().relative().flex_none().p(2).mb(5).gap(2).rounded(10).bg(t.velvet ? t.background : t.hover).flex_wrap().items_center().text_size(12)
+      .children(all.map(a => h_flex().id(`kit-agent-${a.id}`).h(30).gap(5).items_center().justify_center().rounded(8).cursor_pointer().px(7).flex_none().flex_grow(1)
+        .when(a.id === agent, el => el.bg(t.velvet ? t.selected : t.popover).shadow_sm()).hover(s => s.text_color(t.foreground))
+        .text_color(a.id === agent ? t.foreground : t.dim).on_click(pick(a)).child(programIcon(t, { agent: a.id }, 13)).child(a.id === "claude" ? "Claude Code" : a.name)))
       .children(absent().length ? [h_flex().id("kit-agent-more").size(28).flex_none().items_center().justify_center().rounded(7).cursor_pointer().text_color(t.dim).hover(s => s.text_color(t.foreground)).tooltip(T("More agents")).accessibility_label(T("More agents")).on_click((_e, cx) => { this.more = true; cx.notify(); }).child(icon("plus", 14))] : []);
   }
   /** Those that aren't here yet. The person's own terminal runs what their makers tell to run. */
