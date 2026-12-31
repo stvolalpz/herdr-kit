@@ -6,6 +6,10 @@ What changes for the people who use herdr-kit. The format is [Keep a Changelog](
 
 ## [Unreleased]
 
+### Added
+
+- The sidebar keeps the Antigravity (Gemini) and Codex meters and adds Claude Code when it reports plan limits.
+
 ## [0.24.2] - 2026-12-28
 
 ### Fixed

@@ -72,6 +72,8 @@ Say it in plain words:
 
 When a child asks something, the question shows up in your chat. At most four children of a thread work at once. An agent manages threads it didn't make only after you agree.
 
+The bottom of the sidebar shows the remaining Gemini allowance from Antigravity and the remaining Codex allowance. A third meter appears when the installed Claude Code reports plan limits. Click the meters for details and reset times.
+
 ## Fast mode
 
 Some models answer faster for a higher price. Then the menu of the model has a row “Speed”, and a lightning in the field shows that it is on. It can be changed at any time and works from the next message.

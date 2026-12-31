@@ -369,6 +369,9 @@ export function heir(order, r) {
   return at < 0 ? null : l[at + 1] ?? l[at - 1] ?? null;
 }
 
+/** Keep the fork's counters visible before a third plan has ever reported a limit. */
+export const plansOf = data => data?.claude?.windows?.length ? ["gemini", "codex", "claude"] : ["gemini", "codex"];
+
 /** What is left in the window that runs out first; the rest is for the tooltip. */
 export function limitsOf(data) {
   const all = data?.windows ?? [];

@@ -1,5 +1,5 @@
 //! Plan limits, asked of the official CLIs: no keys or keychain are read here.
-use crate::{codex::Codex, history::ms, hub::Hub};
+use crate::{claude, codex::Codex, history::ms, hub::Hub};
 use anyhow::{Context, Result, bail};
 use serde_json::{Value, json};
 use std::{process::Stdio, sync::Mutex, time::{Duration, SystemTime}};
@@ -14,6 +14,18 @@ pub struct Usage {
 /// `plan`: the limit of the whole plan, not of one model.
 fn window(name: &str, plan: bool, percent: &Value, resets: Value) -> Option<Value> {
     Some(json!({"name": name, "plan": plan, "percent": percent.as_f64()?, "resets": resets}))
+}
+
+fn claude_windows(r: &Value) -> Vec<Value> {
+    let rl = &r["rate_limits"];
+    if let Some(l) = rl["limits"].as_array().filter(|l| !l.is_empty()) {
+        return l.iter().filter_map(|l| {
+            let scope = l["scope"]["model"]["display_name"].as_str().or(l["scope"]["surface"].as_str());
+            let (name, plan) = match (l["kind"].as_str()?, scope) { ("session", _) => (tr!("5h").into(), true), ("weekly_all", _) => (tr!("Week").into(), true), (_, Some(s)) => (s.to_owned(), false), (k, _) => (k.to_owned(), false) };
+            window(&name, plan, &l["percent"], l["resets_at"].clone())
+        }).collect();
+    }
+    [("five_hour", tr!("5h")), ("seven_day", tr!("Week"))].iter().filter_map(|(k, n)| window(n, true, &rl[k]["utilization"], rl[k]["resets_at"].clone())).collect()
 }
 
 fn gemini_group(name: &str) -> bool {
@@ -179,9 +191,18 @@ impl Usage {
         if now.saturating_sub(old["at"].as_u64().unwrap_or(0)) < age && old["gemini"].is_object() && old["codex"].is_object() {
             return old;
         }
-        let (a, b) = tokio::join!(gemini_limits(), codex.limits());
+        let (a, b, c) = tokio::join!(gemini_limits(), codex.limits(), claude::limits());
+        let third = match c {
+            Ok(None) => Value::Null,
+            Ok(Some(r)) => {
+                let windows = claude_windows(&r);
+                if windows.is_empty() { Value::Null } else { json!({"windows": windows, "at": now}) }
+            }
+            Err(e) => merge_part(&old, "claude", Err(e)),
+        };
         let v = json!({
             "at": now,
+            "claude": third,
             "gemini": merge_part(&old, "gemini", a.map(|w| json!({"windows": w, "at": now}))),
             "codex": merge_part(&old, "codex", b.map(|r| codex_part(&r, now))),
         });
@@ -217,6 +238,17 @@ impl Usage {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn scoped_windows_do_not_limit_the_whole_plan() {
+        let windows = claude_windows(&json!({"rate_limits": {"limits": [
+            {"kind": "session", "percent": 20},
+            {"kind": "weekly_scoped", "percent": 98, "scope": {"model": {"display_name": "Large"}}}
+        ]}}));
+        assert_eq!(windows[0]["plan"], true);
+        assert_eq!(windows[1]["plan"], false);
+        let old = claude_windows(&json!({"rate_limits": {"seven_day": {"utilization": 34}}}));
+        assert_eq!(old[0]["percent"].as_f64(), Some(34.0));
+    }
     #[test]
     fn gemini_and_codex_shapes_become_windows() {
         let g = gemini_windows(&json!({

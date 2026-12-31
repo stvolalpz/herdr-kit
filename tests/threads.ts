@@ -139,6 +139,8 @@ try {
   const past = await call("chat.new", { agent: "codex", cwd, session: old });
   check(past.chat !== chat && (await items(past.chat))[0].text === "hello", "the old session still opens");
 
+  const usage = await call("usage");
+  check(usage.gemini && usage.codex && usage.claude?.windows?.some((w: any) => w.plan && w.percent === 58), "the third plan does not replace either counter");
   const limits = async () => (await call("usage")).codex;
   check((await limits()).resets?.count === 2 && (await limits()).windows[0].percent === 72, "Codex tells how many resets there are", JSON.stringify(await limits()));
   writeFileSync(join(home, ".codex/deaf"), "");

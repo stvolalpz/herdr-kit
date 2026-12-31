@@ -6,7 +6,7 @@ import { Chats } from "./chats.js";
 import { BIN, Engine } from "./engine.js";
 import { Folders } from "./folders.js";
 import { T } from "./lang.js";
-import { captionMode, ago, base, busy, transfers, closable, lastClosed, limitsOf, nextReset, resetTime, resetWords, lookId, LOOKS, nextUp, step, only } from "./model.js";
+import { captionMode, ago, base, busy, transfers, closable, lastClosed, limitsOf, plansOf, nextReset, resetTime, resetWords, lookId, LOOKS, nextUp, step, only } from "./model.js";
 import { toggle as measure } from "./perf.js";
 import { measured, zoom } from "./size.js";
 import { all as sides, end as endSide, seen, typing } from "./side.js";
@@ -358,13 +358,13 @@ export class Foot {
       return h_flex().id(`limit-${id}`).gap(5).items_center().tooltip(about.join("\n"))
         .child(programIcon(t, { agent: id }, 13)).child(div().text_color(color).child(l.left === null ? "–" : `${l.left}%`));
     };
-    const narrow = this.narrow;
+    const plans = plansOf(this.data), narrow = this.narrow || plans.length > 2;
     return measured(h_flex().id("kit-foot").size_full().px(narrow ? 4 : 8).items_center(),
       ({ w }, cx) => { if (this.narrow !== (w < 268)) { this.narrow = w < 268; cx.notify(); } })
       .border_t(1).border_color(t.border).text_size(12).text_color(t.dim)
       .child(h_flex().id("kit-limits").h(26).px(narrow ? 2 : 8).gap(narrow ? 6 : 11).items_center().rounded(7).cursor_pointer().hover(s => s.bg(t.hover))
         .on_click((_e, cx) => { store.openLimits(); this.refresh(cx); })
-        .when(!narrow, el => el.child(T("Left"))).child(item("gemini")).child(item("codex"))
+        .when(!narrow, el => el.child(T("Left"))).children(plans.map(item))
         .when(Boolean(this.busy), el => el.child(spinner(12))))
       .child(div().flex_1())
       .child(iconButton(t, "kit-mobile", "phone", T("Mobile access"), store.openMobile, 16))

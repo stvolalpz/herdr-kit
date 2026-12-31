@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { feedMenu, transfers, captionMode, ago, heir, step, badges, busy, buildProjects, checkouts, buildThreads, limitsOf, nextReset, resetWords, weekOf, matches, folderRows, guestsOf, near, sessionOf, unfolded, neat, only, whereOf, base, sections, turned, usedOf, hueOf, lively, LOOK, LOOKS, lookId, loudest, nextUp, saying, tally, UNREAD } from "../herdr/mods/kit/model.js";
+import { feedMenu, transfers, captionMode, ago, heir, step, badges, busy, buildProjects, checkouts, buildThreads, plansOf, limitsOf, nextReset, resetWords, weekOf, matches, folderRows, guestsOf, near, sessionOf, unfolded, neat, only, whereOf, base, sections, turned, usedOf, hueOf, lively, LOOK, LOOKS, lookId, loudest, nextUp, saying, tally, UNREAD } from "../herdr/mods/kit/model.js";
 const id = (n: number) => `0000000${n}-0000-4000-8000-000000000000`;
 const now = new Date(2026, 11, 23, 15, 0).getTime(), min = 60_000;
 const claude = { key: "claude", name: "Claude Code", agent: true }, zsh = { key: "shell", name: "zsh", shell: true };
@@ -309,4 +309,12 @@ test("a handoff needs a quiet source, tasks can start during a turn but never be
   for (const change of [{ blank: true }, { parent: "p", status: "blocked" }, { elsewhere: "cli" }, { kind: "shell" }, { kind: "agent", session: null }]) expect(transfers({ ...r, ...change })).toEqual([]);
   for (const key of ["kit-1", "s1", "s0"]) expect(matches(r, key)).toBe(true);
   expect(matches(r, "s2")).toBe(false);
+});
+
+test("the two fork counters stay in place when a third plan reports limits", () => {
+  expect(plansOf(null)).toEqual(["gemini", "codex"]);
+  expect(plansOf({ claude: { windows: [], error: "offline" } })).toEqual(["gemini", "codex"]);
+  const claude = { windows: [{ name: "Week", plan: true, percent: 25 }], error: "offline" };
+  expect(plansOf({ claude })).toEqual(["gemini", "codex", "claude"]);
+  expect(limitsOf(claude).left).toBe(75);
 });

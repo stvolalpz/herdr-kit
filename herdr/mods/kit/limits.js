@@ -3,7 +3,7 @@ import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { Engine } from "./engine.js";
 import { T, Tn, day, grouped } from "./lang.js";
-import { ago, limitsOf, resetTime, resetWords, weekOf } from "./model.js";
+import { ago, limitsOf, plansOf, resetTime, resetWords, weekOf } from "./model.js";
 import { GLIDE } from "./motion.js";
 import { short } from "./spec.js";
 import * as store from "./store.js";
@@ -59,12 +59,12 @@ export class Limits {
   render(t, cx) {
     if (this.engine.ws && !this.asked) this.count(cx);
     const now = Date.now(), auto = store.autoLimits(), line = () => div().h(1).flex_none().bg(t.border);
-    return v_flex().w_full().p(14).gap(14).rounded(10).bg(t.popover).text_color(t.dim).text_size(12)
+    return v_flex().id("kit-plans").w_full().max_h(550).overflow_y_scroll().p(14).gap(14).rounded(14).bg(t.popover).text_color(t.dim).text_size(12)
       .child(h_flex().h(20).mb(-2).flex_none().items_center().gap(7)
         .child(div().text_size(13).font_semibold().text_color(t.foreground).child(T("Left")))
         .child(div().flex_1())
         .child(this.busy ? h_flex().size(24).items_center().justify_center().child(spinner(13)) : iconButton(t, "kit-limits-refresh", "reload", this.data?.at ? T`Refresh. Updated: ${ago(this.data.at, now)}` : T("Refresh"), (_e, cx) => { this.refresh(cx); cx.notify(); }, 13)))
-      .child(this.plan(t, "gemini", now)).child(line()).child(this.plan(t, "codex", now)).child(line())
+      .children(plansOf(this.data).flatMap(id => [this.plan(t, id, now), line()]))
       .child(h_flex().flex_none().items_center().gap(10).child(div().flex_1().min_w(0).child(T("At 0%, refresh when the limit resets")))
         .child(toggle(t, "kit-auto-limits", auto, T("At 0%, refresh when the limit resets"), () => store.toggleLimits())));
   }

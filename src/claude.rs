@@ -418,10 +418,11 @@ impl Agent for Claude {
 }
 
 /// The plan's limits, as the CLI tells them.
-pub async fn limits() -> Result<Value> {
-    let mut c = Command::new(crate::acp::known::program("claude",&[]).unwrap_or_else(||"claude".into()));
+pub async fn limits() -> Result<Option<Value>> {
+    let Some(bin) = crate::acp::known::program("claude", &["~/.local/bin"]) else { return Ok(None) };
+    let mut c = Command::new(bin);
     c.args(["-p", "--safe-mode", "--no-session-persistence", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose"]).current_dir(crate::home());
-    proc::ask(c, json!({"type": "control_request", "request_id": "u", "request": {"subtype": "get_usage", "skip_behaviors": true}}), |v| (v["type"] == "control_response").then(|| v["response"]["response"].clone())).await
+    proc::ask(c, json!({"type": "control_request", "request_id": "u", "request": {"subtype": "get_usage", "skip_behaviors": true}}), |v| (v["type"] == "control_response").then(|| v["response"]["response"].clone())).await.map(Some)
 }
 
 /// The mode a chat goes on in after its plan is accepted: as the chat keeps it (None: nothing chosen), and the word for it.
