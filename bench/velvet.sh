@@ -13,7 +13,15 @@ look picker 2
 key Escape
 at 800 387
 look mouse
-at 617 197
+# The picker starts above the composer. Pick Sonnet and then High without
+# reopening the menu. Verify the chosen pair survives closing and reopening.
+at 622 240
+look model
+at 672 357
+look effort
+at 800 387
+look reopened
+at 617 167
 look agent 2
 key Escape
 at 1065 27
@@ -43,5 +51,14 @@ look long 2
 over 600 400
 xdotool click --repeat 12 --delay 100 4
 look scrolled
+at 1087 27
+look reading-hidden
+at 1087 27
+look reading-restored
+at 800 691
+look history-picker
+at 790 473
+look history-codex 2
+key Escape
 theme light
 look light
