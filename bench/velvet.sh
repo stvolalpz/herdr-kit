@@ -60,5 +60,9 @@ look history-picker
 at 790 473
 look history-codex 2
 key Escape
+herdr-app do app.zoom_out
+look zoomed 2
+herdr-app do app.zoom_in
+look zoom-restored 2
 theme light
 look light
