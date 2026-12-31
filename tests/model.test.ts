@@ -107,6 +107,9 @@ test("a project shows its main checkout and the worktrees with open threads", ()
   const rows = [r("busy", "/t/fix/src", { status: "working" }), r("term", "/w/app", { kind: "agent" }), r("quiet", "/w/app", { branch: "dev" })];
   const show = (l: any[]) => l.map(c => [c.path, c.main, c.branch, c.rows.map((x: any) => x.id)]);
   expect(show(checkouts("/w/app", rows, (d: string) => d === "/t/fix/src" ? "/t/fix" : null, { trees: [{ path: "/w/app", branch: "main" }, { path: "/t/fix", branch: "fix" }] }))).toEqual([["/w/app", true, "main", ["term", "quiet"]], ["/t/fix", false, "fix", ["busy"]]]);
+  const child = r("child", "/t/child/src", { under: "quiet", branch: "task" });
+  expect(show(checkouts("/w/app", [rows[2], child], (d: string) => d === child.cwd ? "/t/child" : null, null)))
+    .toEqual([["/w/app", true, "dev", ["quiet"]], ["/t/child", false, "task", []]]);
   expect(show(checkouts("/w/app", [rows[2]], () => null, null))).toEqual([["/w/app", true, "dev", ["quiet"]]]);
 });
 test("projects with one name say where they are", () => {

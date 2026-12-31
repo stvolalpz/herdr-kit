@@ -259,8 +259,12 @@ export function checkouts(path, rows, topOf, known) {
   const all = new Map();
   const at = top => { if (!all.has(top)) all.set(top, { path: top, main: top === path, branch: known?.trees?.find(x => x.path === top)?.branch ?? null, rows: [] }); return all.get(top); };
   at(path);
-  for (const r of rows) at(topOf(r.cwd) ?? r.cwd ?? path).rows.push(r);
-  for (const c of all.values()) c.branch ??= (c.rows.length ? c.rows : rows.filter(r => r.cwd === c.path)).find(r => r.branch)?.branch ?? null;
+  for (const r of rows) {
+    // A child keeps its checkout visible, but is drawn only under its parent.
+    const checkout = at(topOf(r.cwd) ?? r.cwd ?? path);
+    checkout.branch ??= r.branch || null;
+    if (!r.under) checkout.rows.push(r);
+  }
   return [...all.values()];
 }
 

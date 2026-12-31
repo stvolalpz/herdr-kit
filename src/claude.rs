@@ -422,7 +422,7 @@ fn usage_reply(v: &Value) -> Option<Result<Value>> {
     if v["type"] != "control_response" || r["request_id"] != "u" { return None }
     Some(match r["error"].as_str() {
         Some(e) => Err(anyhow!("{e}")),
-        None if r["subtype"] == "error" || !r["response"].is_object() => Err(anyhow!(said!("Claude Code didn't answer"))),
+        None if r["subtype"] == "error" || r["response"].get("rate_limits").is_none() => Err(anyhow!(said!("Claude Code didn't answer"))),
         None => Ok(r["response"].clone()),
     })
 }
@@ -759,6 +759,8 @@ mod tests {
         assert!(usage_reply(&v).is_none());
         v["response"]["request_id"] = json!("u");
         assert_eq!(usage_reply(&v).unwrap().unwrap_err().to_string(), "offline");
+        v["response"] = json!({"request_id": "u", "subtype": "success", "response": {}});
+        assert!(usage_reply(&v).unwrap().is_err());
         v["response"] = json!({"request_id": "u", "response": {"rate_limits": {}}});
         assert!(usage_reply(&v).unwrap().unwrap()["rate_limits"].is_object());
     }

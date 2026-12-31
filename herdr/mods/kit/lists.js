@@ -209,9 +209,10 @@ export class Sidebar {
   }
 
   under(t, p, all, now) {
-    const mine = all.filter(r => r.project === p.path), own = mine.filter(r => !r.under);
-    if (this.look.under === "trees") return checkouts(p.path, own, dir => this.folders.at(dir)?.top, this.folders.checkouts(p.path)).map(c => this.checkout(t, p, c, now));
+    const mine = all.filter(r => r.project === p.path);
+    if (this.look.under === "trees") return checkouts(p.path, mine, dir => this.folders.at(dir)?.top, this.folders.checkouts(p.path)).map(c => this.checkout(t, p, c, now));
     // Everything open here stays in sight, however many there are.
+    const own = mine.filter(r => !r.under);
     const live = own.filter(r => r.kind !== "past" || loudest(r) !== "idle" || r.pinned).length;
     const shown = Math.max(live, this.more.get(p.path) ?? (this.look.few || PAGE)), left = own.length - shown;
     return [...own.slice(0, shown).map(r => this.family(t, r, now, true)),
