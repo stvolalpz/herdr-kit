@@ -24,8 +24,19 @@ look reopened
 at 617 167
 look agent 2
 key Escape
+# Compare just the heart, excluding the blinking caret and the title bar.
+beat() { import -window root -crop 480x300+970+160 +repage -depth 8 rgb:- | sha256sum; }
+over 980 360
+beat
+sleep 0.8
+beat
 at 1065 27
+over 980 360
 look paused
+beat
+sleep 0.8
+beat
+look still
 at 1087 27
 look hidden
 at 1087 27
@@ -66,3 +77,11 @@ herdr-app do app.zoom_in
 look zoom-restored 2
 theme light
 look light
+# The final refresh is past the engine's cooldown. Withdraw only the copy of
+# the demo CLI created by push.sh in this isolated container.
+if [ "${KIT_VELVET:-}" = 1 ] && cmp -s /repo/tests/fake-claude.ts "$HOME/.local/bin/claude"; then
+  mv "$HOME/.local/bin/claude" "$HOME/.local/bin/claude.off"
+  theme dark
+  at 60 730
+  look two-plans 3
+fi
