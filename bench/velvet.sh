@@ -24,23 +24,6 @@ look reopened
 at 617 167
 look agent 2
 key Escape
-# Compare just the heart, excluding the blinking caret and the title bar.
-beat() { import -window root -crop 480x300+970+160 +repage -depth 8 rgb:- | sha256sum; }
-over 980 360
-beat
-sleep 0.8
-beat
-at 1065 27
-over 980 360
-look paused
-beat
-sleep 0.8
-beat
-look still
-at 1087 27
-look hidden
-at 1087 27
-at 1065 27
 at 60 730
 look limits
 key Escape
@@ -62,10 +45,6 @@ look long 2
 over 600 400
 xdotool click --repeat 12 --delay 100 4
 look scrolled
-at 1087 27
-look reading-hidden
-at 1087 27
-look reading-restored
 at 800 691
 look history-picker
 at 790 473

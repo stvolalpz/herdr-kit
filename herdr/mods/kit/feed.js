@@ -333,7 +333,7 @@ function measuredSpan(all, i, n, height, spans) {
 
 /** Coalesce adjacent measured rows outside the viewport. The spacer carries
  *  the gap after its last row and the prompt just above the next real view. */
-export function plan(all, { shown, tail, older: unread = 0, mark, range, height, spans, top = PAD.top, lifting = false }) {
+export function plan(all, { shown, tail, older: unread = 0, mark, range, height, spans, lifting = false }) {
   const { from, to } = span(all.length, { shown, tail }), more = from > 0 || unread > 0;
   let at = from;
   if (mark) {
@@ -346,7 +346,7 @@ export function plan(all, { shown, tail, older: unread = 0, mark, range, height,
     if (at === to) at = from;
   }
   const half = Boolean(mark?.hit && all[at] && mark.hit !== all[at].id);
-  let y = more ? HEAD : top;
+  let y = more ? HEAD : PAD.top;
   const place = (a, b, above) => {
     const rows = [];
     rowsLoop: for (let i = a; i < b; i++) {
@@ -398,9 +398,9 @@ export function plan(all, { shown, tail, older: unread = 0, mark, range, height,
 export function viewport(p) {
   const list = blocks(p), was = p.viewport, { shown, tail, mark, range, lift } = p, { older } = p.reading;
   if (was && was.list === list && was.shown === shown && was.tail === tail && was.mark === mark && was.range === range &&
-      was.top === p.top && was.lift === lift && was.older === older) return was.plan;
-  const next = plan(list, { shown, tail, mark, range, older, top: p.top, spans: p.blocks.spans, lifting: Boolean(lift), height: key => p.heights.get(key) });
-  p.viewport = { list, shown, tail, mark, range, lift, older, top: p.top, plan: next };
+      was.lift === lift && was.older === older) return was.plan;
+  const next = plan(list, { shown, tail, mark, range, older, spans: p.blocks.spans, lifting: Boolean(lift), height: key => p.heights.get(key) });
+  p.viewport = { list, shown, tail, mark, range, lift, older, plan: next };
   return next;
 }
 

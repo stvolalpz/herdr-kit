@@ -447,6 +447,3 @@ export const copyNotes = (cx, list, home) => cx.write_to_clipboard(format(list, 
 export const openLimits = () => open({ kind: "popup", width: 300, props: { view: "limits" } });
 export const autoLimits = () => !!shared("kit.autoLimits");
 export const toggleLimits = () => setShared("kit.autoLimits", !autoLimits());
-
-export const artwork = () => shared("kit.velvet") ?? {};
-export const setArtwork = change => setShared("kit.velvet", { ...artwork(), ...change });

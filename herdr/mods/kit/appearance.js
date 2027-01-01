@@ -10,8 +10,6 @@ export function palette(t) {
   };
 }
 
-export const artWidth = (width = 0, height = 0) => Math.max(0, Math.min(560, width, height * 0.62));
-
 // With many agents or custom effort levels the entire menu must scroll.
 export const pinPicker = (width, height, agents, efforts, speeds) =>
   width >= 370 && height >= 570 && agents <= 3 && efforts <= 5 && speeds <= 2;

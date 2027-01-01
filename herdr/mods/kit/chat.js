@@ -1,6 +1,4 @@
 // The chat in the middle: a new one, or a conversation with an agent.
-import { artWidth } from "./appearance.js";
-import { scene } from "./velvet.js";
 import { div } from "gpui-kit";
 import { h_flex, v_flex, Input, InputState, ScrollHandle, Scrollbar } from "gpui-base";
 import { checking, home, pickFiles, window } from "herdr";
@@ -341,7 +339,6 @@ export class Chat {
 
   /** What has to be drawn now: what `plan` says, and for each turn `look`: all else it shows, as one text. */
   plan(p) {
-    p.top = this.feedTop;
     const o = viewport(p);
     const all = `${this.wide} ${zoom()} ${fontKey()} ${p.state?.status} ${p.state?.session} ${p.state?.legs?.length} ${p.open.rev} ${p.mark?.hit ?? ""} ${this.found?.hit ?? ""} ${pictures()}`;
     if (p.past && o.body.length) o.body.at(-1).last = false;
@@ -1060,13 +1057,7 @@ export class Chat {
         if (p?.ready && !p.stick && !p.place && this.width !== undefined) this.remember(p);
         this.width = w; this.height = h; cx.notify(); } })
       .on_drop((e, cx) => { if (p) { p.composer.attach(e.paths); p.composer.focus(); cx.notify(); } });
-    const { hidden, paused } = store.artwork();
-    const size = t.velvet && !hidden ? artWidth(this.width, this.height) : 0;
-    const feedTop = Math.max(PAD.top, Math.round(size * 0.49));
-    if (p?.ready && p.id !== "new" && !p.stick && !p.place && this.feedTop !== undefined && feedTop !== this.feedTop && p.scroll.offset().y > 0) this.remember(p);
-    this.feedTop = feedTop;
-    root.when(t.velvet, el => el.rounded(15).overflow_hidden().border_1().border_color(t.border))
-      .child(t.velvet ? scene(this.width, this.height, size, paused || this.big) : div().absolute());
+    root.when(t.velvet, el => el.rounded(15).overflow_hidden().border_1().border_color(t.border));
     // The page that comes next is made ready where nobody sees it.
     const next = this.next && this.pages.get(this.next);
     if (next?.ready) root.child(this.feed(t, next)).child(v_flex().id("kit-behind").absolute().left(0).right(0).bottom(0).opacity(0).child(this.dock(t, next)));
@@ -1202,7 +1193,7 @@ export class Chat {
       flush(); return out;
     };
     const column = kids => this.motion.shifted(v_flex().w(this.wide).flex_none().children(kids.filter(Boolean)));
-    const lift = p.lift, up = lift?.step ? before.reduce((y, w) => y + (p.heights.get(w.key) ?? 0) + w.gap, (more ? HEAD : this.feedTop) - HEAD) : 0;
+    const lift = p.lift, up = lift?.step ? before.reduce((y, w) => y + (p.heights.get(w.key) ?? 0) + w.gap, (more ? HEAD : PAD.top) - HEAD) : 0;
     if (lift?.step === 2) {
       const off = p.scroll.offset().y;
       lift.offset ??= off; lift.up = up;
@@ -1214,7 +1205,7 @@ export class Chat {
     const older = column([
       (more || lift && !lift.step) && pending("before"),
       ...(lift && !lift.step ? [div().absolute().top(0).left(0).opacity(0).child(column(part(before)))] : part(before)),
-    ]).pt(more || lift && !lift.step ? PAD.top : this.feedTop);
+    ]).pt(PAD.top);
     const body = column([...part(rest, true), p.past && !p.tail && pending("after"), !all.length && p.ready && div().py(40).text_center().text_color(t.dim).child(T("Write the first message"))]).pb(18);
     const row = (part, el) => measured(h_flex().id(`kit-${part}-${p.id}`).w_full().flex_none().items_start().justify_center().child(up ? el.relative().top(lift.step === 1 ? -up : 0).transition("top", { duration: 1, easing: "linear" }) : el), ({ h }) => { p.tall[part] = h; });
     // The end stays right over the field while that grows and shrinks, by the layout alone: a scroll told from here comes a frame late.

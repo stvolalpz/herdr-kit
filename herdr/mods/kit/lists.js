@@ -30,8 +30,6 @@ export class Top {
     const w = window(), lights = w?.platform === "macos" && !w.fullscreen ? 76 / zoom() : 0;
     return h_flex().size_full().pl(8 + lights).pr(8).items_center()
       .child(iconButton(t, "kit-sidebar-hide", "sidebar", T("Hide the sidebar"), () => store.showSidebar(false), 15).size(28).rounded(8))
-      .when(t.velvet && !lights, el => el.child(icon("velvet", 23).ml(6).text_color(t.accent))
-        .child(div().ml(6).min_w(0).truncate().font_family("Georgia").italic().font_bold().text_size(21).text_color(t.foreground).child("Herdr")))
       .child(div().flex_1())
       .child(iconButton(t, "kit-terminal", "terminal", tip(T("Open the terminal"), "terminal"), () => store.openPlaces(), 15).size(28).rounded(8))
       .child(iconButton(t, "kit-new", "square-pen", tip(T("New thread"), "new"), () => store.openNew(), 15).size(28).rounded(8).text_color(t.foreground));
