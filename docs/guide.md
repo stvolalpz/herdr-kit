@@ -36,7 +36,7 @@ A thread keeps its place until you close it. Only the mark changes:
 - ⌘1 … ⌘9 opens a thread by its place, ⌘⌥↓ and ⌘⌥↑ the neighbour, ⌘⇧U the next one that needs you.
 - ⌘W or the cross closes, ⌘⇧T brings the last one back. A closed one stays on the disk, and the search above the list finds it: it goes through all sessions, those begun in a terminal too.
 - New installations show projects and branches on the left and files on the right. Use the sliders beside search to choose one of eight layouts, including Velvet, or adjust the font and other settings. Updates keep your layout and panel choices.
-- In Velvet both sides of the conversation appear directly on the solid chat background.
+- In Velvet your messages have a pink background. Agent replies appear directly on the chat background.
 
 ## The conversation
 

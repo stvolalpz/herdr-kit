@@ -33,6 +33,7 @@ What the owner chose and why. A new decision goes at the end of its section with
 - **A thread with work in the background says so** (25.12.2026): the agent is quiet, but the thread is busy, and that has to be seen in the list. Its ring is orange (26.12.2026), so that it differs at a glance from the blue one of an agent at work; the pill over the field has the same colour. An unread answer, a question and an error come first.
 - **Velvet opens both sides** (31.12.2026). The owner wants to see threads under their projects and reach files, changes and the terminal without opening a rail. Keep existing choices. One menu puts installed agents above models and effort below, so switching them takes one visit.
 - **Solid chat background** (01.01.2027). The owner chose the files panel colour and messages without cards to keep the focus on reading.
+- **Highlight outgoing messages** (02.01.2027). The owner found it hard to spot their own messages. Restore the pink background only for those messages in Velvet.
 - **The list started as in T3 Code** (25.12.2026): cards with the project, the thread and its answer. The owner chose it out of the seven; the others stay a press away.
 - **The word worktree stays in English** (23.12.2026).
 - **Speed matters more than decoration.** The engine is in Rust, the window must not jerk. The rules are in [architecture](architecture.md#speed).
